@@ -49,6 +49,7 @@ You may find more information about the IIP Process in [IIP-1](./iips/IIP-0001/i
 | 11  | [Core Move View Functions](iips/IIP-0011/IIP-0011.md)                                                   | Move view functions - definition and specification at language level.                                                                             | Standards | Core      | Draft    |
 | 12  | [Starfish Speed Consensus Protocol](iips/IIP-0012/iip-0012.md)                                          | Optimistic transaction sequencing extension for Starfish that reduces commit latency                                                              | Standards | Core      | Active   |
 | 13  | [Dynamic Module Metadata](iips/IIP-0013/IIP-0013.md)                                                    | Store package module metadata in dynamic fields so it can be extended without changing the package metadata object type                           | Standards | Core      | Draft    |
+| 16  | [Transaction Nonce](iips/IIP-0016/IIP-0016.md)                                                          | A TxContext function that gives Move code a nonce of the running transaction.                                                                     | Standards | Framework | Draft    |
 
 ## Need help?
 
