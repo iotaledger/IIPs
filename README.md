@@ -49,6 +49,7 @@ You may find more information about the IIP Process in [IIP-1](./iips/IIP-0001/i
 | 11  | [Core Move View Functions](iips/IIP-0011/IIP-0011.md)                                                   | Move view functions - definition and specification at language level.                                                                             | Standards | Core      | Draft    |
 | 12  | [Starfish Speed Consensus Protocol](iips/IIP-0012/iip-0012.md)                                          | Optimistic transaction sequencing extension for Starfish that reduces commit latency                                                              | Standards | Core      | Active   |
 | 13  | [Dynamic Module Metadata](iips/IIP-0013/IIP-0013.md)                                                    | Store package module metadata in dynamic fields so it can be extended without changing the package metadata object type                           | Standards | Core      | Draft    |
+| 19  | [Claim Account](iips/IIP-0019/IIP-0019.md)                                                              | A transaction kind that turns a key-derived address into a `SmartAccount` at the same address.                                                    | Standards | Core      | Draft    |
 
 ## Need help?
 
