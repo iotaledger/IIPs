@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5cc3b1a5.js";
+            window.path_to_searchindex_js = "searchindex-456497f8.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-fc6c2a6a.js"></script>
+        <script src="toc-4a139928.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -222,6 +222,7 @@
 <tr><td>11</td><td><a href="#iip-11-core-move-view-functions">Core Move View Functions</a></td><td>Move view functions - definition and specification at language level.</td><td>Standards</td><td>Core</td><td>Draft</td></tr>
 <tr><td>12</td><td><a href="#iip-12-starfish-speed-consensus-protocol">Starfish Speed Consensus Protocol</a></td><td>Optimistic transaction sequencing extension for Starfish that reduces commit latency</td><td>Standards</td><td>Core</td><td>Active</td></tr>
 <tr><td>13</td><td><a href="#iip-13-dynamic-module-metadata">Dynamic Module Metadata</a></td><td>Store package module metadata in dynamic fields so it can be extended without changing the package metadata object type</td><td>Standards</td><td>Core</td><td>Draft</td></tr>
+<tr><td>14</td><td><a href="#iip-14-public-key">Public Key</a></td><td>A Move type for a validated public key of any IOTA signature scheme, with its address and signature checks.</td><td>Standards</td><td>Framework</td><td>Draft</td></tr>
 </tbody>
 </table>
 </div>
@@ -2377,6 +2378,186 @@ public fun modules_metadata_v1(
 <h2 id="copyright-9"><a class="header" href="#copyright-9">Copyright</a></h2>
 <p>Copyright and related rights waived via <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
 </mirko.zichichi@iota.org></lorenzo.benetollo@iota.org></pre>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="iip-14-public-key"><a href="#iip-14-public-key" class="header">IIP-14 Public Key</a></h1>
+<pre>
+iip: 14
+title: Public Key
+description: A Move type for a validated public key of any IOTA signature scheme, with its address and signature checks.
+author: Lorenzo Benetollo (@lollobene) <lorenzo.benetollo@iota.org>, Mirko Zichichi (@miker83z) <mirko.zichichi@iota.org>, Valerii Reutov (@valeriyr) <valerii.reutov@iota.org>, Pavlo Botnar (@Dkwcs) <pavlo.botnar@iota.org>, Antonino Iaria (@theiari) <antonino.iaria3@unibo.it>, Levente Pap (@lzpap) <levente.pap@iota.org>
+discussions-to: https://github.com/iotaledger/IIPs/discussions/52
+status: Draft
+type: Standards Track
+layer: Framework
+created: 2026-12-08
+requires: IIP-0009
+
+<h2 id="abstract-10"><a class="header" href="#abstract-10">Abstract</a></h2>
+<p>This proposal adds the <code>PublicKey</code> type to the IOTA Move framework. This type holds a key of any signature scheme that IOTA addresses use today: Ed25519, Secp256k1, Secp256r1, MultiSig and Passkey. A <code>PublicKey</code> can be created only from validated bytes.</p>
+<p>Move code can get the address that a <code>PublicKey</code> controls, derived the same way as the protocol derives it. The IOTA framework modules can verify a signature against a <code>PublicKey</code>, over the current transaction or over a personal message.</p>
+<h2 id="motivation-11"><a class="header" href="#motivation-11">Motivation</a></h2>
+<p><a href="#iip-9-abstract-iota-accounts">IIP-0009</a> lets any Move object act as an account with its own authentication logic. Often, that logic checks that the holder of a key signed the transaction, as for a key-derived address. These accounts, such as the <code>SmartAccount</code> (<a href="iips/IIP-0018/IIP-0018.html">IIP-0018</a>), store a public key and verify signatures against it.</p>
+<p>So far, the IOTA framework handles a key only as raw bytes. The <code>ed25519</code>, <code>ecdsa_k1</code> and <code>ecdsa_r1</code> modules each take the bytes of one scheme, and nothing handles a MultiSig or a Passkey key. An account that verifies signatures against a public key has to store raw bytes, check them itself, and pick the right function to verify each signature.</p>
+<p>This proposal adds a Move type, <code>PublicKey</code>, that wraps those bytes and lets the framework verify signatures against the key. With it:</p>
+<ul>
+<li>an account can hold a key of any scheme, and switch to another scheme later;</li>
+<li>a stored key is always valid, so code that reads it doesn’t check it again;</li>
+<li>Move code can tell which address a key controls;</li>
+<li>the IOTA framework modules can verify a signature against the key, with the same rules that the protocol applies to a key-derived address.</li>
+</ul>
+<p>Two later proposals build on this type: Built-in Authenticator (<a href="iips/IIP-0015/IIP-0015.html">IIP-0015</a>), and <code>SmartAccount</code> (IIP-0018).</p>
+<h2 id="specification-10"><a class="header" href="#specification-10">Specification</a></h2>
+<p>This proposal adds three new IOTA framework (<code>0x2</code>) modules: <code>signature_scheme</code>, which defines all the available signature schemes, <code>public_key</code>, which holds a key of a scheme, and <code>multisig</code>, which validates MultiSig keys. It also adds a key validation function to each of the <code>ed25519</code>, <code>ecdsa_k1</code> and <code>ecdsa_r1</code> modules.</p>
+<h3 id="requirements-2"><a class="header" href="#requirements-2">Requirements</a></h3>
+<ol>
+<li><strong>Every scheme of an IOTA address</strong>: a <code>PublicKey</code> MUST be able to hold a key of any scheme that a key-derived IOTA address uses: Ed25519, Secp256k1, Secp256r1, MultiSig and Passkey.</li>
+<li><strong>Always valid</strong>: a <code>PublicKey</code> MUST hold a valid key of its scheme, checked when it is created and never changed afterwards; replacing an account’s key (IIP-0015) stores a new <code>PublicKey</code>. For MultiSig, a valid key is a committee that meets the rules below; its members’ keys are not checked.</li>
+<li><strong>One value per key</strong>: a key MUST have exactly one <code>PublicKey</code>, so two <code>PublicKey</code> values are equal if and only if they hold the same key.</li>
+<li><strong>Same address as the protocol</strong>: the address derived from a <code>PublicKey</code> MUST be the same one that the protocol derives for that key.</li>
+<li><strong>Same signature rules as the protocol</strong>: a signature check against a <code>PublicKey</code> MUST accept a signature only if the protocol would accept that exact signature from that key over the same message.</li>
+</ol>
+<h3 id="signature-schemes"><a class="header" href="#signature-schemes">Signature schemes</a></h3>
+<p>The <code>signature_scheme</code> module defines the available signature schemes. Each scheme is named by its flag, the same one that the protocol already uses:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Scheme</th><th>Flag</th></tr>
+</thead>
+<tbody>
+<tr><td>Ed25519</td><td><code>0x00</code></td></tr>
+<tr><td>Secp256k1</td><td><code>0x01</code></td></tr>
+<tr><td>Secp256r1</td><td><code>0x02</code></td></tr>
+<tr><td>MultiSig</td><td><code>0x03</code></td></tr>
+<tr><td>Passkey</td><td><code>0x06</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A <code>SignatureScheme</code> comes from the function of its scheme, or from <code>from_flag</code>, which aborts on an unknown flag:</p>
+<pre><code class="language-move">module iota::signature_scheme;
+
+public struct SignatureScheme has copy, drop, store {
+    flag: u8,
+}
+
+public fun ed25519(): SignatureScheme;
+
+public fun secp256k1(): SignatureScheme;
+
+public fun secp256r1(): SignatureScheme;
+
+public fun multisig(): SignatureScheme;
+
+public fun passkey(): SignatureScheme;
+
+public fun from_flag(flag: u8): SignatureScheme;
+
+public fun flag(self: &amp;SignatureScheme): u8;
+</code></pre>
+<h3 id="valid-keys"><a class="header" href="#valid-keys">Valid keys</a></h3>
+<p>A key is a signature scheme and the key’s bytes, in the form that an address of that scheme is derived from. A key is valid if its bytes are:</p>
+<ul>
+<li><strong>Ed25519:</strong> 32 bytes that decode to a point of the curve under the ZIP-215 rules. Non-canonical encodings and points of small order are valid.</li>
+<li><strong>Secp256k1:</strong> 33 bytes, the SEC 1 compressed encoding of a point of the secp256k1 curve.</li>
+<li><strong>Secp256r1 and Passkey:</strong> 33 bytes, the SEC 1 compressed encoding of a point of the secp256r1 curve.</li>
+<li><strong>MultiSig:</strong> a MultiSig public key in BCS, with no trailing bytes, whose committee meets the rules below.</li>
+</ul>
+<p>A committee meets the rules if:</p>
+<ul>
+<li>it has between 1 and 10 members, all distinct;</li>
+<li>every member has a weight above zero;</li>
+<li>the threshold is above zero, and the total weight of the members is at least the threshold;</li>
+<li>it has no Ed25519 member together with members of other schemes.</li>
+</ul>
+<p>The keys of the members are not checked against their curves.</p>
+<p>These are the keys that the protocol’s signature check accepts for a key-derived address, with one difference: the protocol also accepts a MultiSig committee that mixes Ed25519 with other schemes, if every member signs.</p>
+<p>Two encodings of one Ed25519 point are two keys, with two addresses, as they are for the protocol. Anyone can make a valid signature for a small-order point, with no private key.</p>
+<h3 id="publickey"><a class="header" href="#publickey">PublicKey</a></h3>
+<p>A <code>PublicKey</code> holds a scheme and the key’s bytes without the flag. The bytes must be a valid key of the scheme, as Valid keys defines it. <code>create</code> takes the scheme and the bytes, and <code>from_prefixed_bytes</code> takes the flag followed by the bytes. Both abort if the bytes are not a valid key of the scheme. <code>scheme</code> and <code>raw_bytes</code> return the two fields.</p>
+<pre><code class="language-move">module iota::public_key;
+
+public struct PublicKey has copy, drop, store {
+    scheme: SignatureScheme,
+    raw_bytes: vector&lt;u8&gt;,
+}
+
+public fun create(scheme: SignatureScheme, raw_bytes: vector&lt;u8&gt;): PublicKey;
+
+public fun from_prefixed_bytes(prefixed_bytes: vector&lt;u8&gt;): PublicKey;
+
+public fun scheme(self: &amp;PublicKey): SignatureScheme;
+
+public fun raw_bytes(self: &amp;PublicKey): &amp;vector&lt;u8&gt;;
+</code></pre>
+<h3 id="address-derivation"><a class="header" href="#address-derivation">Address derivation</a></h3>
+<p><code>to_iota_address</code> derives the address the same way as the protocol.</p>
+<pre><code class="language-move">public fun to_iota_address(self: &amp;PublicKey): address;
+</code></pre>
+<p>The address is the hash below for each scheme:</p>
+<pre><code>Ed25519:   Blake2b256(key)
+Secp256k1: Blake2b256(0x01 || key)
+Secp256r1: Blake2b256(0x02 || key)
+MultiSig:  Blake2b256(0x03 || threshold || member_1 || … || member_n)
+Passkey:   Blake2b256(0x06 || key)
+</code></pre>
+<p>Where <code>key</code> is the key’s bytes without the flag, <code>threshold</code> is two bytes in little-endian order, and <code>||</code> is concatenation. In a MultiSig key, an Ed25519 member is <code>key || weight</code> and a member of another scheme is <code>flag || key || weight</code>, with a weight of one byte.</p>
+<h3 id="signature-checks"><a class="header" href="#signature-checks">Signature checks</a></h3>
+<p>The framework can verify a signature against a <code>PublicKey</code> over two kinds of message:</p>
+<ul>
+<li><strong>A transaction.</strong> The signed message is the transaction intent followed by the BCS-serialized transaction data, the same message that a key-derived address signs today. The check reads the transaction that the protocol is authenticating, so it works only during authentication. It is <code>public(package)</code>, only the built-in authenticator (IIP-0015) calls it, and it accepts keys of every scheme, MultiSig included.</li>
+<li><strong>A personal message.</strong> The signed message is the personal message intent followed by the BCS-serialized message bytes, the same message that a wallet signs for a personal message today. The check is also <code>public(package)</code>. It returns <code>false</code> for a MultiSig key, and for a signature with the transaction intent over the same bytes.</li>
+</ul>
+<p>Both functions take a signature in the transaction signature format, flag first, and apply the transaction signature validity rules. Both return <code>false</code>, and don’t abort, for a malformed signature, a signature of another scheme, or a signature by another key.</p>
+<pre><code class="language-move">public(package) fun verify_builtin_authenticator_signature(
+    self: &amp;PublicKey,
+    signature: &amp;vector&lt;u8&gt;,
+): bool;
+
+public(package) fun verify_personal_message_signature(
+    self: &amp;PublicKey,
+    signature: &amp;vector&lt;u8&gt;,
+    message: &amp;vector&lt;u8&gt;,
+): bool;
+</code></pre>
+<h3 id="key-validation-functions"><a class="header" href="#key-validation-functions">Key validation functions</a></h3>
+<p>The <code>ed25519</code>, <code>ecdsa_k1</code>, <code>ecdsa_r1</code> and <code>multisig</code> modules each have a function that checks whether bytes are a valid key of their scheme (a Passkey key uses the <code>ecdsa_r1</code> one). Any package can use it to check a key without creating a <code>PublicKey</code>. The secp256k1 and secp256r1 checks also accept uncompressed keys, and hybrid ones (65 bytes that start with 0x06 or 0x07) for secp256k1. <code>create</code> rejects those forms.</p>
+<pre><code class="language-move">public fun ed25519_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+
+public fun secp256k1_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+
+public fun secp256r1_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+
+public fun multisig_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+</code></pre>
+<h2 id="rationale-10"><a class="header" href="#rationale-10">Rationale</a></h2>
+<p><strong>One type for every scheme.</strong> The scheme is a field of <code>PublicKey</code>, not a type parameter, and there is no type per scheme. An account can then store a key without knowing its scheme in advance, and replace an Ed25519 key with a Passkey key without changing its own type. The same holds for a scheme added later, such as a post-quantum one: a framework upgrade adds it to <code>SignatureScheme</code>, and accounts can move their keys to it without changing their own type.</p>
+<p><strong>Validated when created.</strong> Every <code>PublicKey</code> that exists is valid, so functions that receive one don’t check it again, and a key stored in an account can’t turn out unusable when the account needs it. The exception is a MultiSig key with members whose keys are not valid: <code>create</code> does not check them. Storing unchecked bytes instead would put the check on every caller.</p>
+<p><strong>Compressed keys only.</strong> The secp256k1 and secp256r1 validation functions accept the same keys as the verify functions of their modules, so they also accept uncompressed keys, and hybrid ones for secp256k1. In a <code>PublicKey</code>, such a form would compare unequal to the compressed form of the same point (requirement 3), and would not hash to the key’s address (requirement 4). <code>create</code> accepts only the compressed form, the one that IOTA addresses and signatures use.</p>
+<p><strong>No MultiSig that mixes Ed25519 with other schemes.</strong> An Ed25519 member adds no flag to the address hash. Two different mixed committees can then hash to the same address, which would let a minority sign for the whole committee. The IOTA SDK refuses such committees, and so does <code>create</code>.</p>
+<p><strong>The protocol’s own address rule.</strong> <code>to_iota_address</code> uses the protocol’s own address derivation instead of a copy written in Move, so the two can’t drift apart.</p>
+<h2 id="backwards-compatibility-11"><a class="header" href="#backwards-compatibility-11">Backwards Compatibility</a></h2>
+<p>This proposal is backwards compatible: it only adds to the framework.</p>
+<ol>
+<li><strong>New modules</strong>: <code>public_key</code>, <code>signature_scheme</code> and <code>multisig</code> are new.</li>
+<li><strong>Existing modules</strong>: <code>ed25519</code>, <code>ecdsa_k1</code> and <code>ecdsa_r1</code> each gain one function. Their existing functions don’t change.</li>
+<li><strong>Transactions and addresses</strong>: the transaction format, the signature formats and the address of every key stay the same.</li>
+</ol>
+<p>The new functions are available from protocol version 42 on every network, with no feature flag.</p>
+<h2 id="test-cases-7"><a class="header" href="#test-cases-7">Test Cases</a></h2>
+<p>The implementation covers these cases:</p>
+<ol>
+<li><code>create</code> and <code>from_prefixed_bytes</code> accept a valid key of each scheme.</li>
+<li>They abort on empty bytes, an unknown flag, a wrong length, and a point that is not on the curve.</li>
+<li>They abort on an uncompressed or hybrid Secp256k1 key, and on an uncompressed Secp256r1 or Passkey key.</li>
+<li>They abort on a MultiSig key that breaks any committee rule, including a committee that mixes Ed25519 with other schemes.</li>
+<li>For each scheme, <code>to_iota_address</code> returns the address that the protocol derives for the key.</li>
+<li>The transaction signature check accepts a valid signature of each scheme, MultiSig included, and returns <code>false</code> for malformed bytes and for a signature of another scheme.</li>
+<li>The personal message check accepts a valid signature of each scheme except MultiSig. It returns <code>false</code> for another key, another message, the transaction intent, another scheme, malformed bytes and a MultiSig key.</li>
+</ol>
+<h2 id="reference-implementation-8"><a class="header" href="#reference-implementation-8">Reference Implementation</a></h2>
+<p>Main PR against the develop branch: <a href="https://github.com/iotaledger/iota/pull/13771">#13771</a>.</p>
+<h2 id="copyright-10"><a class="header" href="#copyright-10">Copyright</a></h2>
+<p>Copyright and related rights waived via <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+</levente.pap@iota.org></antonino.iaria3@unibo.it></pavlo.botnar@iota.org></valerii.reutov@iota.org></mirko.zichichi@iota.org></lorenzo.benetollo@iota.org></pre>
 
                     </main>
 

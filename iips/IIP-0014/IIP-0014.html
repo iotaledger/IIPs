@@ -1,0 +1,406 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>IIP-14 Public Key - The Iota Improvement Proposal (IIP) Book</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../../searchindex-456497f8.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-4a139928.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">The Iota Improvement Proposal (IIP) Book</h1>
+
+                    <div class="right-buttons">
+                        <a href="../../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <pre>
+iip: 14
+title: Public Key
+description: A Move type for a validated public key of any IOTA signature scheme, with its address and signature checks.
+author: Lorenzo Benetollo (@lollobene) <lorenzo.benetollo@iota.org>, Mirko Zichichi (@miker83z) <mirko.zichichi@iota.org>, Valerii Reutov (@valeriyr) <valerii.reutov@iota.org>, Pavlo Botnar (@Dkwcs) <pavlo.botnar@iota.org>, Antonino Iaria (@theiari) <antonino.iaria3@unibo.it>, Levente Pap (@lzpap) <levente.pap@iota.org>
+discussions-to: https://github.com/iotaledger/IIPs/discussions/52
+status: Draft
+type: Standards Track
+layer: Framework
+created: 2026-12-08
+requires: IIP-0009
+
+<h2 id="abstract"><a class="header" href="#abstract">Abstract</a></h2>
+<p>This proposal adds the <code>PublicKey</code> type to the IOTA Move framework. This type holds a key of any signature scheme that IOTA addresses use today: Ed25519, Secp256k1, Secp256r1, MultiSig and Passkey. A <code>PublicKey</code> can be created only from validated bytes.</p>
+<p>Move code can get the address that a <code>PublicKey</code> controls, derived the same way as the protocol derives it. The IOTA framework modules can verify a signature against a <code>PublicKey</code>, over the current transaction or over a personal message.</p>
+<h2 id="motivation"><a class="header" href="#motivation">Motivation</a></h2>
+<p><a href="../IIP-0009/IIP-0009.html">IIP-0009</a> lets any Move object act as an account with its own authentication logic. Often, that logic checks that the holder of a key signed the transaction, as for a key-derived address. These accounts, such as the <code>SmartAccount</code> (<a href="../IIP-0018/IIP-0018.html">IIP-0018</a>), store a public key and verify signatures against it.</p>
+<p>So far, the IOTA framework handles a key only as raw bytes. The <code>ed25519</code>, <code>ecdsa_k1</code> and <code>ecdsa_r1</code> modules each take the bytes of one scheme, and nothing handles a MultiSig or a Passkey key. An account that verifies signatures against a public key has to store raw bytes, check them itself, and pick the right function to verify each signature.</p>
+<p>This proposal adds a Move type, <code>PublicKey</code>, that wraps those bytes and lets the framework verify signatures against the key. With it:</p>
+<ul>
+<li>an account can hold a key of any scheme, and switch to another scheme later;</li>
+<li>a stored key is always valid, so code that reads it doesn’t check it again;</li>
+<li>Move code can tell which address a key controls;</li>
+<li>the IOTA framework modules can verify a signature against the key, with the same rules that the protocol applies to a key-derived address.</li>
+</ul>
+<p>Two later proposals build on this type: Built-in Authenticator (<a href="../IIP-0015/IIP-0015.html">IIP-0015</a>), and <code>SmartAccount</code> (IIP-0018).</p>
+<h2 id="specification"><a class="header" href="#specification">Specification</a></h2>
+<p>This proposal adds three new IOTA framework (<code>0x2</code>) modules: <code>signature_scheme</code>, which defines all the available signature schemes, <code>public_key</code>, which holds a key of a scheme, and <code>multisig</code>, which validates MultiSig keys. It also adds a key validation function to each of the <code>ed25519</code>, <code>ecdsa_k1</code> and <code>ecdsa_r1</code> modules.</p>
+<h3 id="requirements"><a class="header" href="#requirements">Requirements</a></h3>
+<ol>
+<li><strong>Every scheme of an IOTA address</strong>: a <code>PublicKey</code> MUST be able to hold a key of any scheme that a key-derived IOTA address uses: Ed25519, Secp256k1, Secp256r1, MultiSig and Passkey.</li>
+<li><strong>Always valid</strong>: a <code>PublicKey</code> MUST hold a valid key of its scheme, checked when it is created and never changed afterwards; replacing an account’s key (IIP-0015) stores a new <code>PublicKey</code>. For MultiSig, a valid key is a committee that meets the rules below; its members’ keys are not checked.</li>
+<li><strong>One value per key</strong>: a key MUST have exactly one <code>PublicKey</code>, so two <code>PublicKey</code> values are equal if and only if they hold the same key.</li>
+<li><strong>Same address as the protocol</strong>: the address derived from a <code>PublicKey</code> MUST be the same one that the protocol derives for that key.</li>
+<li><strong>Same signature rules as the protocol</strong>: a signature check against a <code>PublicKey</code> MUST accept a signature only if the protocol would accept that exact signature from that key over the same message.</li>
+</ol>
+<h3 id="signature-schemes"><a class="header" href="#signature-schemes">Signature schemes</a></h3>
+<p>The <code>signature_scheme</code> module defines the available signature schemes. Each scheme is named by its flag, the same one that the protocol already uses:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Scheme</th><th>Flag</th></tr>
+</thead>
+<tbody>
+<tr><td>Ed25519</td><td><code>0x00</code></td></tr>
+<tr><td>Secp256k1</td><td><code>0x01</code></td></tr>
+<tr><td>Secp256r1</td><td><code>0x02</code></td></tr>
+<tr><td>MultiSig</td><td><code>0x03</code></td></tr>
+<tr><td>Passkey</td><td><code>0x06</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A <code>SignatureScheme</code> comes from the function of its scheme, or from <code>from_flag</code>, which aborts on an unknown flag:</p>
+<pre><code class="language-move">module iota::signature_scheme;
+
+public struct SignatureScheme has copy, drop, store {
+    flag: u8,
+}
+
+public fun ed25519(): SignatureScheme;
+
+public fun secp256k1(): SignatureScheme;
+
+public fun secp256r1(): SignatureScheme;
+
+public fun multisig(): SignatureScheme;
+
+public fun passkey(): SignatureScheme;
+
+public fun from_flag(flag: u8): SignatureScheme;
+
+public fun flag(self: &amp;SignatureScheme): u8;
+</code></pre>
+<h3 id="valid-keys"><a class="header" href="#valid-keys">Valid keys</a></h3>
+<p>A key is a signature scheme and the key’s bytes, in the form that an address of that scheme is derived from. A key is valid if its bytes are:</p>
+<ul>
+<li><strong>Ed25519:</strong> 32 bytes that decode to a point of the curve under the ZIP-215 rules. Non-canonical encodings and points of small order are valid.</li>
+<li><strong>Secp256k1:</strong> 33 bytes, the SEC 1 compressed encoding of a point of the secp256k1 curve.</li>
+<li><strong>Secp256r1 and Passkey:</strong> 33 bytes, the SEC 1 compressed encoding of a point of the secp256r1 curve.</li>
+<li><strong>MultiSig:</strong> a MultiSig public key in BCS, with no trailing bytes, whose committee meets the rules below.</li>
+</ul>
+<p>A committee meets the rules if:</p>
+<ul>
+<li>it has between 1 and 10 members, all distinct;</li>
+<li>every member has a weight above zero;</li>
+<li>the threshold is above zero, and the total weight of the members is at least the threshold;</li>
+<li>it has no Ed25519 member together with members of other schemes.</li>
+</ul>
+<p>The keys of the members are not checked against their curves.</p>
+<p>These are the keys that the protocol’s signature check accepts for a key-derived address, with one difference: the protocol also accepts a MultiSig committee that mixes Ed25519 with other schemes, if every member signs.</p>
+<p>Two encodings of one Ed25519 point are two keys, with two addresses, as they are for the protocol. Anyone can make a valid signature for a small-order point, with no private key.</p>
+<h3 id="publickey"><a class="header" href="#publickey">PublicKey</a></h3>
+<p>A <code>PublicKey</code> holds a scheme and the key’s bytes without the flag. The bytes must be a valid key of the scheme, as Valid keys defines it. <code>create</code> takes the scheme and the bytes, and <code>from_prefixed_bytes</code> takes the flag followed by the bytes. Both abort if the bytes are not a valid key of the scheme. <code>scheme</code> and <code>raw_bytes</code> return the two fields.</p>
+<pre><code class="language-move">module iota::public_key;
+
+public struct PublicKey has copy, drop, store {
+    scheme: SignatureScheme,
+    raw_bytes: vector&lt;u8&gt;,
+}
+
+public fun create(scheme: SignatureScheme, raw_bytes: vector&lt;u8&gt;): PublicKey;
+
+public fun from_prefixed_bytes(prefixed_bytes: vector&lt;u8&gt;): PublicKey;
+
+public fun scheme(self: &amp;PublicKey): SignatureScheme;
+
+public fun raw_bytes(self: &amp;PublicKey): &amp;vector&lt;u8&gt;;
+</code></pre>
+<h3 id="address-derivation"><a class="header" href="#address-derivation">Address derivation</a></h3>
+<p><code>to_iota_address</code> derives the address the same way as the protocol.</p>
+<pre><code class="language-move">public fun to_iota_address(self: &amp;PublicKey): address;
+</code></pre>
+<p>The address is the hash below for each scheme:</p>
+<pre><code>Ed25519:   Blake2b256(key)
+Secp256k1: Blake2b256(0x01 || key)
+Secp256r1: Blake2b256(0x02 || key)
+MultiSig:  Blake2b256(0x03 || threshold || member_1 || … || member_n)
+Passkey:   Blake2b256(0x06 || key)
+</code></pre>
+<p>Where <code>key</code> is the key’s bytes without the flag, <code>threshold</code> is two bytes in little-endian order, and <code>||</code> is concatenation. In a MultiSig key, an Ed25519 member is <code>key || weight</code> and a member of another scheme is <code>flag || key || weight</code>, with a weight of one byte.</p>
+<h3 id="signature-checks"><a class="header" href="#signature-checks">Signature checks</a></h3>
+<p>The framework can verify a signature against a <code>PublicKey</code> over two kinds of message:</p>
+<ul>
+<li><strong>A transaction.</strong> The signed message is the transaction intent followed by the BCS-serialized transaction data, the same message that a key-derived address signs today. The check reads the transaction that the protocol is authenticating, so it works only during authentication. It is <code>public(package)</code>, only the built-in authenticator (IIP-0015) calls it, and it accepts keys of every scheme, MultiSig included.</li>
+<li><strong>A personal message.</strong> The signed message is the personal message intent followed by the BCS-serialized message bytes, the same message that a wallet signs for a personal message today. The check is also <code>public(package)</code>. It returns <code>false</code> for a MultiSig key, and for a signature with the transaction intent over the same bytes.</li>
+</ul>
+<p>Both functions take a signature in the transaction signature format, flag first, and apply the transaction signature validity rules. Both return <code>false</code>, and don’t abort, for a malformed signature, a signature of another scheme, or a signature by another key.</p>
+<pre><code class="language-move">public(package) fun verify_builtin_authenticator_signature(
+    self: &amp;PublicKey,
+    signature: &amp;vector&lt;u8&gt;,
+): bool;
+
+public(package) fun verify_personal_message_signature(
+    self: &amp;PublicKey,
+    signature: &amp;vector&lt;u8&gt;,
+    message: &amp;vector&lt;u8&gt;,
+): bool;
+</code></pre>
+<h3 id="key-validation-functions"><a class="header" href="#key-validation-functions">Key validation functions</a></h3>
+<p>The <code>ed25519</code>, <code>ecdsa_k1</code>, <code>ecdsa_r1</code> and <code>multisig</code> modules each have a function that checks whether bytes are a valid key of their scheme (a Passkey key uses the <code>ecdsa_r1</code> one). Any package can use it to check a key without creating a <code>PublicKey</code>. The secp256k1 and secp256r1 checks also accept uncompressed keys, and hybrid ones (65 bytes that start with 0x06 or 0x07) for secp256k1. <code>create</code> rejects those forms.</p>
+<pre><code class="language-move">public fun ed25519_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+
+public fun secp256k1_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+
+public fun secp256r1_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+
+public fun multisig_validate_pubkey(public_key: &amp;vector&lt;u8&gt;): bool;
+</code></pre>
+<h2 id="rationale"><a class="header" href="#rationale">Rationale</a></h2>
+<p><strong>One type for every scheme.</strong> The scheme is a field of <code>PublicKey</code>, not a type parameter, and there is no type per scheme. An account can then store a key without knowing its scheme in advance, and replace an Ed25519 key with a Passkey key without changing its own type. The same holds for a scheme added later, such as a post-quantum one: a framework upgrade adds it to <code>SignatureScheme</code>, and accounts can move their keys to it without changing their own type.</p>
+<p><strong>Validated when created.</strong> Every <code>PublicKey</code> that exists is valid, so functions that receive one don’t check it again, and a key stored in an account can’t turn out unusable when the account needs it. The exception is a MultiSig key with members whose keys are not valid: <code>create</code> does not check them. Storing unchecked bytes instead would put the check on every caller.</p>
+<p><strong>Compressed keys only.</strong> The secp256k1 and secp256r1 validation functions accept the same keys as the verify functions of their modules, so they also accept uncompressed keys, and hybrid ones for secp256k1. In a <code>PublicKey</code>, such a form would compare unequal to the compressed form of the same point (requirement 3), and would not hash to the key’s address (requirement 4). <code>create</code> accepts only the compressed form, the one that IOTA addresses and signatures use.</p>
+<p><strong>No MultiSig that mixes Ed25519 with other schemes.</strong> An Ed25519 member adds no flag to the address hash. Two different mixed committees can then hash to the same address, which would let a minority sign for the whole committee. The IOTA SDK refuses such committees, and so does <code>create</code>.</p>
+<p><strong>The protocol’s own address rule.</strong> <code>to_iota_address</code> uses the protocol’s own address derivation instead of a copy written in Move, so the two can’t drift apart.</p>
+<h2 id="backwards-compatibility"><a class="header" href="#backwards-compatibility">Backwards Compatibility</a></h2>
+<p>This proposal is backwards compatible: it only adds to the framework.</p>
+<ol>
+<li><strong>New modules</strong>: <code>public_key</code>, <code>signature_scheme</code> and <code>multisig</code> are new.</li>
+<li><strong>Existing modules</strong>: <code>ed25519</code>, <code>ecdsa_k1</code> and <code>ecdsa_r1</code> each gain one function. Their existing functions don’t change.</li>
+<li><strong>Transactions and addresses</strong>: the transaction format, the signature formats and the address of every key stay the same.</li>
+</ol>
+<p>The new functions are available from protocol version 42 on every network, with no feature flag.</p>
+<h2 id="test-cases"><a class="header" href="#test-cases">Test Cases</a></h2>
+<p>The implementation covers these cases:</p>
+<ol>
+<li><code>create</code> and <code>from_prefixed_bytes</code> accept a valid key of each scheme.</li>
+<li>They abort on empty bytes, an unknown flag, a wrong length, and a point that is not on the curve.</li>
+<li>They abort on an uncompressed or hybrid Secp256k1 key, and on an uncompressed Secp256r1 or Passkey key.</li>
+<li>They abort on a MultiSig key that breaks any committee rule, including a committee that mixes Ed25519 with other schemes.</li>
+<li>For each scheme, <code>to_iota_address</code> returns the address that the protocol derives for the key.</li>
+<li>The transaction signature check accepts a valid signature of each scheme, MultiSig included, and returns <code>false</code> for malformed bytes and for a signature of another scheme.</li>
+<li>The personal message check accepts a valid signature of each scheme except MultiSig. It returns <code>false</code> for another key, another message, the transaction intent, another scheme, malformed bytes and a MultiSig key.</li>
+</ol>
+<h2 id="reference-implementation"><a class="header" href="#reference-implementation">Reference Implementation</a></h2>
+<p>Main PR against the develop branch: <a href="https://github.com/iotaledger/iota/pull/13771">#13771</a>.</p>
+<h2 id="copyright"><a class="header" href="#copyright">Copyright</a></h2>
+<p>Copyright and related rights waived via <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+</levente.pap@iota.org></antonino.iaria3@unibo.it></pavlo.botnar@iota.org></valerii.reutov@iota.org></mirko.zichichi@iota.org></lorenzo.benetollo@iota.org></pre>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../iips/IIP-0013/IIP-0013.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../iips/IIP-0013/IIP-0013.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../../mark-09e88c2c.min.js"></script>
+        <script src="../../searcher-09f2665d.js"></script>
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
